@@ -1,4 +1,7 @@
 'use strict';
+/* 可选配置：demo 页面会在加载本脚本前设置 window.RECITE_CONFIG 使用独立存储。 */
+const RECITE_CONFIG = (typeof window !== 'undefined' && window.RECITE_CONFIG) || {};
+const STORE_PREFIX = RECITE_CONFIG.storagePrefix || 'ra_';
 /* ==================================================================
    背诵助手 · 本地记忆工具
    数据存浏览器 IndexedDB；评分即写，打开即读。
@@ -127,7 +130,7 @@ function clozeHTML(text, shown) {
 }
 
 /* ---------- 4. 存储 ---------- */
-const DB_NAME = 'recite-assistant-db', DB_VER = 1;
+const DB_NAME = RECITE_CONFIG.dbName || 'recite-assistant-db', DB_VER = 1;
 let db = null, lsMode = false;
 
 function openDB() {
@@ -150,15 +153,15 @@ function wrap(req) {
   });
 }
 async function kvGet(k) {
-  if (lsMode) { const v = localStorage.getItem('ra_' + k); return v ? JSON.parse(v) : undefined; }
+  if (lsMode) { const v = localStorage.getItem(STORE_PREFIX + k); return v ? JSON.parse(v) : undefined; }
   return wrap(store('kv', 'readonly').get(k));
 }
 async function kvSet(k, v) {
-  if (lsMode) { localStorage.setItem('ra_' + k, JSON.stringify(v)); return; }
+  if (lsMode) { localStorage.setItem(STORE_PREFIX + k, JSON.stringify(v)); return; }
   return wrap(store('kv', 'readwrite').put(v, k));
 }
 async function progAll() {
-  if (lsMode) { const v = localStorage.getItem('ra_progress'); return v ? JSON.parse(v) : []; }
+  if (lsMode) { const v = localStorage.getItem(STORE_PREFIX + 'progress'); return v ? JSON.parse(v) : []; }
   return wrap(store('progress', 'readonly').getAll());
 }
 async function progPut(p) {
@@ -166,13 +169,13 @@ async function progPut(p) {
     const all = await progAll();
     const i = all.findIndex(function (x) { return x.id === p.id; });
     if (i >= 0) all[i] = p; else all.push(p);
-    localStorage.setItem('ra_progress', JSON.stringify(all));
+    localStorage.setItem(STORE_PREFIX + 'progress', JSON.stringify(all));
     return;
   }
   return wrap(store('progress', 'readwrite').put(p, p.id));
 }
 async function progClear() {
-  if (lsMode) { localStorage.removeItem('ra_progress'); return; }
+  if (lsMode) { localStorage.removeItem(STORE_PREFIX + 'progress'); return; }
   return wrap(store('progress', 'readwrite').clear());
 }
 
@@ -226,8 +229,11 @@ function subjects() {
 
 /* ---------- 6. 启动 ---------- */
 async function boot() {
-  try { db = await openDB(); }
-  catch (e) { console.warn('IndexedDB 不可用，改用 localStorage', e); lsMode = true; }
+  if (RECITE_CONFIG.storage === 'local') { lsMode = true; }
+  else {
+    try { db = await openDB(); }
+    catch (e) { console.warn('IndexedDB 不可用，改用 localStorage', e); lsMode = true; }
+  }
 
   app.corpus = (await kvGet('corpus')) || null;
   app.meta = (await kvGet('meta')) || { startDate: null, fullDue: null };
