@@ -1,0 +1,22 @@
+{
+  "name": "recite-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地优先的背诵与间隔复习工具：精读、挖空、检验、真题索引、备份迁移。零依赖，双击 index.html 即可使用。",
+  "keywords": [
+    "recitation",
+    "spaced-repetition",
+    "flashcards",
+    "offline",
+    "vanilla-js",
+    "study-tool"
+  ],
+  "license": "MIT",
+  "author": "AsakeAkawa",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tests/logic.test.js && node tests/render.test.js"
+  }
+}

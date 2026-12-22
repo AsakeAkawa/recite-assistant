@@ -1,0 +1,15 @@
+# Dependencies (项目本身无依赖；以下防止误提交)
+node_modules/
+package-lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local files
+*.log
+*.local
+backup-*.json
+背诵备份-*.json

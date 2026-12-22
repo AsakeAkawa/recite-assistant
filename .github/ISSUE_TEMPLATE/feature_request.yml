@@ -1,0 +1,21 @@
+name: 功能建议
+description: 新的学习功能、易用性改进或示例语料建议
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: 你遇到的问题 / 想完成的任务
+      placeholder: 现有工具哪一步不够方便？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 期望的做法
+      placeholder: 描述交互或结果即可；不需要先写代码。
+  - type: textarea
+    id: scope
+    attributes:
+      label: 是否愿意提交 PR
+      placeholder: 愿意 / 需要帮助 / 仅提建议

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>清空学习记录</title>
+<style>
+  body{margin:0;height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(155deg,#dbeafe,#fff 50%,#fce7f3);color:#1b2130}
+  .box{background:rgba(255,255,255,.55);padding:34px 44px;border-radius:20px;text-align:center;backdrop-filter:blur(14px)}
+  h2{margin:0 0 8px;font-size:22px}
+  p{color:#667085;margin:0;font-size:15px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>正在清空学习记录…</h2>
+  <p id="msg">只清学习进度，语料保留</p>
+</div>
+<script>
+  (function () {
+    var msg = document.getElementById('msg');
+    function resetMeta(m) {
+      m = m || {};
+      m.startDate = null;
+      m.fullDue = null;
+      return m;
+    }
+    function done() {
+      msg.textContent = '已清空，正在返回…';
+      setTimeout(function () { location.replace('index.html?fresh=' + Date.now()); }, 800);
+    }
+    // localStorage 回退模式下只需清理对应键
+    try { localStorage.removeItem('ra_progress'); } catch (e) {}
+    if (!window.indexedDB) { done(); return; }
+    var req = indexedDB.open('recite-assistant-db');
+    req.onerror = function () { msg.textContent = '清空失败：请回到工具的设置页点击「清空进度」。'; };
+    req.onsuccess = function () {
+      var db = req.result;
+      if (!db.objectStoreNames.contains('progress')) { done(); return; }
+      var tx = db.transaction(['progress', 'kv'], 'readwrite');
+      tx.objectStore('progress').clear();
+      var kv = tx.objectStore('kv');
+      var g = kv.get('meta');
+      g.onsuccess = function () { kv.put(resetMeta(g.result), 'meta'); };
+      tx.oncomplete = done;
+      tx.onerror = function () { msg.textContent = '清空失败：请回到工具的设置页点击「清空进度」。'; };
+    };
+  })();
+</script>
+</body>
+</html>

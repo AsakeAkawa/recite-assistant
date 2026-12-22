@@ -1,0 +1,32 @@
+name: 报告问题
+description: 页面异常、解析错误、进度丢失或显示问题
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      placeholder: 发生了什么？你期望发生什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 index.html
+        2. 导入某份语料（可贴最小片段）
+        3. 点击…
+        4. 看到…
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 浏览器与系统
+      placeholder: 例如 Edge 130 / Windows 11；手机型号等
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 控制台报错、截图或最小复现语料。请不要粘贴隐私内容。
