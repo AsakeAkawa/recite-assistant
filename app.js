@@ -294,10 +294,18 @@ function openLastSection() {
 /* 主题：渐变背景（深色模式用同一渐变结构的夜间配色） */
 const DARK_BG = ['#0e1a30', '#0d0f16', '#2a1126'];
 
+function fontFamilyValue(name) {
+  const clean = String(name || '').replace(/["'\\;{}<>\u0000-\u001f\u007f]/g, '').trim();
+  return clean ? '"' + clean + '", var(--default-font)' : '';
+}
+
 function applyTheme() {
   const dark = !!app.meta.dark;
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   const r = document.documentElement.style;
+  const fontValue = fontFamilyValue(app.meta.font);
+  if (fontValue) r.setProperty('--read-font', fontValue);
+  else r.removeProperty('--read-font');
   if (dark) {
     r.setProperty('--bg1', DARK_BG[0]);
     r.setProperty('--bg2', DARK_BG[1]);
@@ -801,8 +809,21 @@ function settingsHTML() {
   const bg1 = app.meta.bgFrom || '#dbeafe';
   const bg2 = app.meta.bgMid || '#ffffff';
   const bg3 = app.meta.bgTo || '#fce7f3';
+  const font = app.meta.font || '';
+  const presets = ['GenWanMin TW R', 'LXGW WenKai', 'Microsoft YaHei', 'SimSun', 'KaiTi', 'FangSong', 'DengXian', 'PingFang SC', 'Songti SC', 'Hiragino Sans GB', 'Noto Serif SC', 'Noto Sans CJK SC', 'Source Han Serif SC', 'STSong'];
 
   let html = '<div class="stage"><span class="badge">设置</span><h1>设置</h1></div>';
+
+  html += '<div class="card" style="padding:24px 28px"><h2 style="font-size:20px;margin-top:0">阅读字体</h2>' +
+    '<div class="settings-row">' +
+    '<label>字体名称 <input class="text-input" id="fontName" list="fontPresets" value="' + esc(font) +
+    '" placeholder="留空使用默认衬线字体" autocomplete="off" spellcheck="false"></label>' +
+    '<button class="btn ghost" data-act="font-default">恢复默认字体</button>' +
+    '</div>' +
+    '<datalist id="fontPresets">' + presets.map(function (name) {
+      return '<option value="' + esc(name) + '"></option>';
+    }).join('') + '</datalist>' +
+    '<p class="hint">只填一个字体名称，浏览器会使用本机已安装的同名字体；留空恢复默认衬线字体。例如：霞鹜文楷 LXGW WenKai、楷体 KaiTi、微软雅黑 Microsoft YaHei。字体设置随备份 JSON 一起保存；另一台设备没装该字体时会自动回退默认字体。</p></div>';
 
   html += '<div class="card" style="padding:24px 28px"><h2 style="font-size:20px;margin-top:0">外观</h2>' +
     '<div class="settings-row">' +
@@ -914,6 +935,7 @@ async function importBackup(file) {
     await kvSet('meta', app.meta);
     await progClear();
     for (const id in app.progress) await progPut(app.progress[id]);
+    applyTheme();
     toast('备份已恢复');
     app.page = 'section';
     if (!app.session) startSectionByIdx(0); else render();
@@ -965,6 +987,14 @@ function bindEvents() {
         saveMeta();
         render();
         toast('已恢复默认渐变');
+        break;
+
+      case 'font-default':
+        app.meta.font = '';
+        applyTheme();
+        saveMeta();
+        render();
+        toast('已恢复默认字体');
         break;
 
       case 'toggle-dark':
@@ -1081,6 +1111,12 @@ function bindEvents() {
   // 背景渐变颜色
   document.addEventListener('input', function (ev) {
     const t = ev.target;
+    if (t && t.id === 'fontName') {
+      app.meta.font = t.value.trim();
+      applyTheme();
+      saveMeta();
+      return;
+    }
     if (!t || (t.id !== 'bgFrom' && t.id !== 'bgMid' && t.id !== 'bgTo')) return;
     ['bgFrom', 'bgMid', 'bgTo'].forEach(function (id) {
       const el = document.getElementById(id);
@@ -1119,6 +1155,7 @@ if (typeof document !== 'undefined') {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     parseCorpus: parseCorpus, rateProgress: rateProgress, newProgress: newProgress,
-    addDays: addDays, countHL: countHL, hashId: hashId, revealNext: revealNext
+    addDays: addDays, countHL: countHL, hashId: hashId, revealNext: revealNext,
+    fontFamilyValue: fontFamilyValue
   };
 }

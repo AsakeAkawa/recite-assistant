@@ -11,12 +11,14 @@
     --ink:#1b2130; --muted:#667085; --line:rgba(120,130,160,.18);
     --brand:#3b5bdb; --brand2:#7048e8; --ok:#0ca678; --warn:#e8590c;
     --bg1:#dbeafe; --bg2:#ffffff; --bg3:#fce7f3;
+    --default-font:"GenWanMin TW R","GenWanMin TW","Songti SC","STSong","Noto Serif SC","SimSun",serif;
+    --read-font:var(--default-font);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
     margin:0;color:var(--ink);font-size:20px;line-height:1.9;
-    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-family:var(--read-font);
     background:linear-gradient(155deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%);
     background-attachment:fixed;
     -webkit-font-smoothing:antialiased;
@@ -139,6 +141,7 @@
 
   .settings-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0}
   .settings-row label{font-size:16px}
+  .text-input{font:inherit;font-size:16px;padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.5);color:var(--ink);min-width:260px}
   input[type=color]{width:54px;height:38px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;padding:2px}
   .bg-preview{height:56px;border-radius:12px;margin:12px 0 6px;border:1px solid var(--line)}
 

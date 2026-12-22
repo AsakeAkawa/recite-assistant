@@ -106,6 +106,9 @@ ok(html('#main').indexOf('只看') < 0, '真题页无写死的地区筛选');
 
 app.page = 'data';
 render();
+ok(html('#main').indexOf('fontName') >= 0, '设置页有字体输入');
+ok(html('#main').indexOf('恢复默认字体') >= 0, '设置页有恢复默认字体按钮');
+ok(html('#main').indexOf('fontPresets') >= 0, '设置页提供常见字体候选');
 ok(html('#main').indexOf('外观') >= 0, '设置页有外观设置');
 ok(html('#main').indexOf('深色模式') >= 0, '设置页有深色模式');
 ok(html('#main').indexOf('bgFrom') >= 0, '设置页有颜色选择器');

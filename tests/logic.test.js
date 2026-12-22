@@ -71,4 +71,11 @@ q = core.rateProgress(q, 'known', q.due);
 assert.equal(q.state, 'known');
 assert.equal(q.due, core.addDays('2026-02-12', 3));
 
+// 字体名称只接受单个家族名，输出为带引号的 CSS 回退栈；空白恢复默认。
+assert.equal(core.fontFamilyValue('LXGW WenKai'), '"LXGW WenKai", var(--default-font)');
+assert.equal(core.fontFamilyValue('   '), '');
+const badFont = core.fontFamilyValue('Bad"; color:red; {x}<y>');
+assert.ok(!badFont.includes(';') && !badFont.includes('{') && !badFont.includes('<'), '字体名应过滤 CSS 注入字符');
+assert.equal(badFont, '"Bad color:red xy", var(--default-font)');
+
 console.log('logic tests passed: 解析 / 高亮 / 记忆调度');
