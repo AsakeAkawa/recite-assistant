@@ -308,8 +308,7 @@ node tests/demo.test.js
 
 ## 贡献者
 
-- **[AsakeAkawa](https://github.com/AsakeAkawa)** — 项目创建者与维护者；
-- **DeepSeek Harness（AI 编程助手）** — 参与工具通用化、文档、示例语料、测试与演示页整理。
+- **[AsakeAkawa](https://github.com/AsakeAkawa)** — 项目创建者与维护者。
 
 欢迎提交 Issue 与 PR；规则见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。提交前请先运行 `npm test`。请不要提交他人未经授权的资料或自己的隐私语料。
 
